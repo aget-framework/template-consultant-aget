@@ -1,7 +1,7 @@
 # Agent Configuration - Consultant AGET Template
 
-@aget-version: 3.40.1
-@aget-canonical-specs: https://github.com/aget-framework/aget/tree/v3.40.1/specs — reliance-only conformance (D-1, 2026-07-04): this template runs the version's features; specs are canonical-referenced, not copied locally
+@aget-version: 3.40.2
+@aget-canonical-specs: https://github.com/aget-framework/aget/tree/v3.40.2/specs — reliance-only conformance (D-1, 2026-07-04): this template runs the version's features; specs are canonical-referenced, not copied locally
 
 ## Agent Compatibility
 This configuration follows the AGENTS.md open-source standard for universal agent configuration.
@@ -552,82 +552,9 @@ Ready for questions.
 
 ---
 
-## Template Customization
+## Making and Maintaining an Agent
 
-### Creating New Advisor Agent
-
-**Step 1: Clone Template**
-```bash
-git clone https://github.com/aget-framework/template-advisor-aget.git my-{domain}-advisor-aget
-cd my-{domain}-advisor-aget
-```
-
-**Step 2: Update version.json**
-```json
-{
-  "agent_name": "my-{domain}-advisor-aget",
-  "instance_type": "aget",
-  "domain": "{specific_domain}",
-  "persona": "{teacher|mentor|consultant|guru|coach}",
-  "created": "{YYYY-MM-DD}"
-}
-```
-
-**Step 3: Customize AGENTS.md**
-- Update "Project Context" section with domain specifics
-- Add domain-specific examples to persona sections
-- Keep advisory protocols intact
-- Add specialized knowledge sources if applicable
-
-**Step 4: Verify CLAUDE.md symlink**
-```bash
-ls -lh CLAUDE.md  # Should show: lrwxr-xr-x ... -> AGENTS.md
-readlink CLAUDE.md  # Should return: AGENTS.md
-```
-
-**Step 5: Run Contract Tests** (after Gate 2 implementation)
-```bash
-python3 -m pytest tests/ -v
-```
-
----
-
-## Contract Test Requirements
-
-All advisor agents must pass these tests (16 total):
-
-### Identity Tests (`test_identity_contract.py` - 3 tests)
-1. `test_identity_consistency_version_json_vs_manifest` - Version consistent across files
-2. `test_identity_no_conflation_with_directory_name` - Agent name == directory name
-3. `test_identity_persistence_across_invocations` - Stable identity fields
-
-### Advisor-Specific Tests (`test_advisor_contract.py` - 7 tests)
-4. `test_instance_type_is_aget` - Must be "aget" (read-only)
-5. `test_role_includes_advisor` - roles array includes "advisor"
-6. `test_persona_declared` - Persona field exists (can be null in template)
-7. `test_advisory_capabilities_read_only` - advisory_capabilities.read_only == true
-8. `test_no_action_capabilities` - can_execute/can_modify/can_create all false
-9. `test_persona_is_valid` - If set, persona must be from supported list
-10. `test_supported_personas_list` - All 5 personas listed in supported_personas
-
-### Wake Protocol Tests (`test_wake_contract.py` - 6 tests)
-11. `test_wake_protocol_reports_agent_name` - Agent name reported
-12. `test_wake_protocol_reports_version` - Version reported (X.Y.Z format)
-13. `test_wake_protocol_reports_capabilities` - Capabilities reported if present
-14. `test_wake_protocol_reports_domain` - Domain reported if present
-15. `test_wake_displays_advisory_mode` - Advisory mode configuration validated
-16. `test_wake_displays_persona` - Persona configuration validated
-
-**Running Tests**:
-```bash
-# Run all contract tests
-python3 -m pytest tests/test_*contract.py -v
-
-# Run specific test file
-python3 -m pytest tests/test_advisor_contract.py -v
-
-# Expected: 16 passed
-```
+Making an agent from this template, its contract tests, and moving it to a new version: `.aget/docs/TEMPLATE_MAINTENANCE.md`.
 
 ---
 
@@ -833,82 +760,9 @@ wc -c AGENTS.md
 # Limit: 40,000 chars (hard limit)
 ```
 
-### Why Size Matters
-
-Large configuration files (>40k characters) cause performance degradation:
-- Visible processing delays ("Synthesizing..." indicator)
-- Increased latency on all commands (wake up, wind down, etc.)
-- Degraded user experience
-
-**Performance correlation**:
-| Size | Wake Latency | User Experience |
-|------|--------------|-----------------|
-| <25k | <0.5s | Excellent (immediate) |
-| 25-35k | <1s | Fast (minimal delay) |
-| 35-40k | 1-2s | Borderline noticeable |
-| >40k | 2-3s | Noticeable delay (⚠️) |
-
-### Management Strategy
-
-**Before adding features**:
-```bash
-# Check current size
-current=$(wc -c < AGENTS.md)
-
-# If approaching 35k, extract content first
-if [ $current -gt 35000 ]; then
-  echo "⚠️ Approaching limit: Extract content before adding"
-fi
-```
-
-**What to extract** (priority order):
-1. **Non-active personas** → `.aget/docs/personas/` (if instance uses single persona)
-2. **Reference material** → `.aget/docs/frameworks/` (detailed knowledge bases)
-3. **Detailed procedures** → `.aget/docs/protocols/` (keep quick reference inline)
-4. **Examples** → `.aget/docs/examples/` (verbose interaction examples)
-
-**What to keep inline**:
-- Agent identity and active persona
-- Core principles (short form)
-- Wake/Wind Down protocols (frequently used)
-- Role boundaries (CAN/CANNOT)
-- Quick references (1-2 lines per concept)
-
-### Contract Test
-
-Configuration size is validated by contract tests:
-```bash
-python3 -m pytest tests/test_configuration_size.py -v
-```
-
-Tests verify:
-1. AGENTS.md < 40,000 characters (hard limit)
-2. Warning if > 30,000 characters (approaching limit)
-3. Documentation exists for overflow guidance
+**Warning threshold**: 30,000 bytes; above it `scripts/health_check.py` warns. Why, and what to move out first: `.aget/docs/TEMPLATE_MAINTENANCE.md`.
 
 **Pattern**: L146 (Configuration Size Management)
-
----
-
-## Version Promotion Protocol
-
-When upgrading advisor agent to new AGET version:
-
-**Steps**:
-1. Update `.aget/version.json`:
-   - Change `aget_version` field
-   - Add `migrated_to_vX.Y.Z` timestamp
-   - Update persona_traits if schema changed
-2. Run contract tests to verify compliance
-3. Update AGENTS.md if breaking changes
-4. Commit with standard message:
-   ```
-   release: Promote to vX.Y.Z production
-
-   - Updated version.json
-   - Contract tests passing
-   - Persona configuration validated
-   ```
 
 ---
 
