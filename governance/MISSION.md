@@ -1,7 +1,7 @@
 # Consultant Template Mission
 
 **Template**: template-consultant-aget
-**Version**: 3.41.0
+**Version**: 3.41.1
 **Date**: 2025-12-27
 
 ---
