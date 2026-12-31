@@ -16,7 +16,7 @@ The Consultant archetype delivers **solutions-focused engagement**. Unlike react
 
 **For evaluators**: If you need an AI that can assess complex situations and propose structured solutions like a professional consultant, the Consultant archetype provides engagement-ready advisory support.
 
-**Domain knowledge that compounds**: Consultant agents build persistent understanding of your engagement history — client patterns, successful frameworks, and proposal outcomes. Unlike tools that start fresh each session, your agent accumulates consulting context that makes each assessment more targeted and each proposal more effective.
+**Domain knowledge in files**: What an agent records goes into plain files that you can read and correct, so that a later session can use it. Whether those records are right is for you to judge.
 
 ---
 
@@ -103,7 +103,6 @@ In your CLI agent:
 | **Output** | Recommendations | Structured proposals |
 | **Focus** | Single questions | End-to-end engagement |
 | **Format** | Informal | Professional, client-ready |
-| **Domain memory** | Starts fresh each session | Accumulates engagement expertise over time |
 
 ---
 
